@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import datetime
 from typing import Any
 from uuid import uuid4
 
@@ -25,14 +25,8 @@ from azure.cost import query_cost_management
 from azure.metrics import query_metrics
 from azure.obo import acquire_obo_token
 from azure.resource_graph import query_resource_graph
+from services.demo_window import align_demo_window, parse_date
 from services.mock_data import load_fixture
-
-
-def _parse_date(value: str) -> date:
-    cleaned = value
-    if value.isdigit() and len(value) == 8:
-        cleaned = f"{value[:4]}-{value[4:6]}-{value[6:]}"
-    return datetime.fromisoformat(cleaned).date()
 
 
 def _clear_existing(session: Session, tenant_id: str, user_id: str, subscription_id: str) -> None:
@@ -88,24 +82,25 @@ def ingest_mock(session: Session, user: UserContext, subscription_ids: list[str]
             )
 
         costs = load_fixture("cost.json", scenario)
+        advisor = load_fixture("advisor.json", scenario)
+        metrics = _apply_subscription_scope(
+            load_fixture("metrics.json", scenario), subscription_id
+        )
+        costs, metrics = align_demo_window(costs, metrics)
+
         for item in costs:
             session.add(
                 CostDaily(
                     tenant_id=user.tenant_id,
                     user_id=user.user_id,
                     subscription_id=subscription_id,
-                    date=_parse_date(item["date"]),
+                    date=parse_date(item["date"]),
                     cost=item["cost"],
                     service=item.get("service"),
                     resource_group=item.get("resource_group"),
                     tag=item.get("tag"),
                 )
             )
-
-        advisor = load_fixture("advisor.json", scenario)
-        metrics = _apply_subscription_scope(
-            load_fixture("metrics.json", scenario), subscription_id
-        )
 
         findings: list[Any] = []
         findings.extend(missing_required_tags(inventory))
@@ -276,7 +271,7 @@ async def ingest_real(
                     tenant_id=user.tenant_id,
                     user_id=user.user_id,
                     subscription_id=subscription_id,
-                    date=_parse_date(str(item["date"])),
+                    date=parse_date(str(item["date"])),
                     cost=item["cost"],
                     service=item.get("service"),
                     resource_group=item.get("resource_group"),
@@ -374,7 +369,7 @@ async def ingest_real(
 def _detect_anomalies(costs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     by_scope: dict[tuple[str, str], list[CostPoint]] = defaultdict(list)
     for item in costs:
-        point = CostPoint(date=_parse_date(item["date"]), cost=float(item["cost"]))
+        point = CostPoint(date=parse_date(item["date"]), cost=float(item["cost"]))
         by_scope[("subscription", "total")].append(point)
         if item.get("resource_group"):
             by_scope[("resource_group", item["resource_group"])].append(point)
