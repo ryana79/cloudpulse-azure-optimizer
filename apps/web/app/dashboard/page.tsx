@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 
 import TopNav from "@/components/TopNav";
 import { apiFetch, getAccessToken } from "@/lib/api";
+import { alignDemoCostWindow, shiftDatedRecords } from "@/lib/demoWindow";
 
 type Summary = {
   cost_total_30d: number;
@@ -193,10 +194,14 @@ export default function DashboardPage() {
 
     const combinedSummary = combineSummaries(results.map((item) => item.summaryData));
     const combinedCosts = combineCosts(results.flatMap((item) => item.costData.points));
-    const combinedAnomalies = combineAnomalies(results.flatMap((item) => item.anomaliesData));
+    const alignedCosts = alignDemoCostWindow(combinedCosts);
+    const combinedAnomalies = combineAnomalies(
+      shiftDatedRecords(results.flatMap((item) => item.anomaliesData), alignedCosts.offsetDays)
+    );
+    combinedSummary.cost_total_30d = alignedCosts.costTotal30d;
 
     setSummary(combinedSummary);
-    setCosts(combinedCosts);
+    setCosts(alignedCosts.points);
     setAnomalies(combinedAnomalies);
   };
 
