@@ -15,10 +15,8 @@ class UserContext:
 
 
 def _is_demo_mode(x_demo_mode: str | None) -> bool:
-    if not x_demo_mode:
-        return False
     if not settings.demo_mode:
-        return x_demo_mode == "1"
+        return False
     return x_demo_mode == "1"
 
 

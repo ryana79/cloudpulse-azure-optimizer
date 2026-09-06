@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -12,7 +13,24 @@ from utils.rate_limit import rate_limiter
 
 setup_logging(settings.log_level)
 
-app = FastAPI(title="CloudPulse API", version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if settings.environment.lower() in {"prod", "production"}:
+        if settings.mock_mode:
+            raise RuntimeError("MOCK_MODE cannot be enabled in production")
+        if (
+            not settings.demo_mode
+            and (not settings.azure_client_id or not settings.azure_client_secret)
+        ):
+            raise RuntimeError(
+                "Azure client credentials must be set in production unless DEMO_MODE=1"
+            )
+    Base.metadata.create_all(bind=engine)
+    yield
+
+
+app = FastAPI(title="CloudPulse API", version="0.1.0", lifespan=lifespan)
 
 frontend_origins = [
     origin.strip()
@@ -49,19 +67,4 @@ app.include_router(cost.router)
 app.include_router(anomalies.router)
 app.include_router(findings.router)
 app.include_router(copilot.router)
-
-
-@app.on_event("startup")
-def startup() -> None:
-    if settings.environment.lower() in {"prod", "production"}:
-        if settings.mock_mode:
-            raise RuntimeError("MOCK_MODE cannot be enabled in production")
-        if (
-            not settings.demo_mode
-            and (not settings.azure_client_id or not settings.azure_client_secret)
-        ):
-            raise RuntimeError(
-                "Azure client credentials must be set in production unless DEMO_MODE=1"
-            )
-    Base.metadata.create_all(bind=engine)
 

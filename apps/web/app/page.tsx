@@ -5,22 +5,21 @@ export default function HomePage() {
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col items-start justify-center gap-12 px-6 py-16">
       <section className="grid w-full items-center gap-10 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-6">
-          <p className="text-xs uppercase tracking-[0.5em] text-cyan-300/70">CloudPulse</p>
-          <h1 className="text-5xl font-semibold text-white md:text-6xl">
-            See where Azure spend drifts before it hurts.
+          <p className="text-xs uppercase tracking-[0.2em] text-cyan-400">CloudPulse</p>
+          <h1 className="text-4xl font-bold text-white md:text-5xl">
+            Azure Cloud Optimization & FinOps Control
           </h1>
-          <p className="text-base text-slate-300 md:text-lg">
-            A modern cloud optimization console that blends cost telemetry, anomalies, and AI
-            guidance into a single cockpit.
+          <p className="text-base text-slate-300">
+            A specialized cloud optimization console integrating Azure Cost Management, Advisor telemetry, metric anomalies, and automated governance.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/connect"
-              className="rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-cyan-500/20"
+              className="rounded-lg bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-500"
             >
               Open demo dashboard
             </Link>
-            <div className="rounded-full border border-slate-700/70 px-4 py-2 text-xs text-slate-300">
+            <div className="rounded-lg border border-slate-700 bg-slate-900/60 px-3.5 py-2 text-xs text-slate-300">
               Demo dataset included
             </div>
           </div>
@@ -141,9 +140,9 @@ export default function HomePage() {
           </div>
           <Link
             href="/connect"
-            className="mt-6 inline-flex w-fit rounded-full border border-cyan-400/40 bg-cyan-400/10 px-5 py-2 text-xs font-semibold text-cyan-200 transition hover:border-cyan-300 hover:text-white"
+            className="mt-6 inline-flex w-fit rounded-lg border border-cyan-500/40 bg-cyan-600/20 px-4 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-600 hover:text-white"
           >
-            Start demo session →
+            Launch demo session →
           </Link>
         </div>
       </section>

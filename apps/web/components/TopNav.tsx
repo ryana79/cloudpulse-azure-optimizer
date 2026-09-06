@@ -47,12 +47,12 @@ export default function TopNav() {
               );
             })}
           </div>
-          <span className="hidden rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-200 lg:inline-flex">
-            Demo Live
+          <span className="hidden rounded border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-xs font-semibold text-cyan-300 lg:inline-flex">
+            Demo Active
           </span>
           <Link
             href="/connect"
-            className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-4 py-2 text-xs font-semibold text-cyan-100 transition hover:border-cyan-300 hover:text-white"
+            className="rounded-md border border-cyan-500/40 bg-cyan-600/20 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-600 hover:text-white"
           >
             Launch demo
           </Link>
