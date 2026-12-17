@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMsal } from "@azure/msal-react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useRouter } from "next/navigation";
@@ -118,6 +118,33 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const refreshData = useCallback(async (subIds: string[], tokenOverride?: string) => {
+    const account = accounts[0] || null;
+    const token = tokenOverride ?? (await getAccessToken(account));
+    const results = await Promise.all(
+      subIds.map(async (subId) => {
+        const [summaryData, costData, anomaliesData] = await Promise.all([
+          apiFetch<Summary>(`/summary?subscription_id=${subId}`, token),
+          apiFetch<{ points: CostPoint[] }>(`/cost/timeseries?subscription_id=${subId}`, token),
+          apiFetch<Anomaly[]>(`/anomalies?subscription_id=${subId}`, token),
+        ]);
+        return { summaryData, costData, anomaliesData };
+      })
+    );
+
+    const combinedSummary = combineSummaries(results.map((item) => item.summaryData));
+    const combinedCosts = combineCosts(results.flatMap((item) => item.costData.points));
+    const alignedCosts = alignDemoCostWindow(combinedCosts);
+    const combinedAnomalies = combineAnomalies(
+      shiftDatedRecords(results.flatMap((item) => item.anomaliesData), alignedCosts.offsetDays)
+    );
+    combinedSummary.cost_total_30d = alignedCosts.costTotal30d;
+
+    setSummary(combinedSummary);
+    setCosts(alignedCosts.points);
+    setAnomalies(combinedAnomalies);
+  }, [accounts]);
+
   useEffect(() => {
     const load = async () => {
       try {
@@ -176,34 +203,7 @@ export default function DashboardPage() {
       return;
     }
     load();
-  }, [accounts, router]);
-
-  const refreshData = async (subIds: string[], tokenOverride?: string) => {
-    const account = accounts[0] || null;
-    const token = tokenOverride ?? (await getAccessToken(account));
-    const results = await Promise.all(
-      subIds.map(async (subId) => {
-        const [summaryData, costData, anomaliesData] = await Promise.all([
-          apiFetch<Summary>(`/summary?subscription_id=${subId}`, token),
-          apiFetch<{ points: CostPoint[] }>(`/cost/timeseries?subscription_id=${subId}`, token),
-          apiFetch<Anomaly[]>(`/anomalies?subscription_id=${subId}`, token),
-        ]);
-        return { summaryData, costData, anomaliesData };
-      })
-    );
-
-    const combinedSummary = combineSummaries(results.map((item) => item.summaryData));
-    const combinedCosts = combineCosts(results.flatMap((item) => item.costData.points));
-    const alignedCosts = alignDemoCostWindow(combinedCosts);
-    const combinedAnomalies = combineAnomalies(
-      shiftDatedRecords(results.flatMap((item) => item.anomaliesData), alignedCosts.offsetDays)
-    );
-    combinedSummary.cost_total_30d = alignedCosts.costTotal30d;
-
-    setSummary(combinedSummary);
-    setCosts(alignedCosts.points);
-    setAnomalies(combinedAnomalies);
-  };
+  }, [accounts, router, refreshData]);
 
   const toggleSubscription = async (id: string) => {
     const next = selectedSubs.includes(id)
