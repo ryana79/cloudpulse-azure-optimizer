@@ -139,3 +139,18 @@ See `SECURITY.md` and `docs/threat-model-lite.md`.
 
 See `docs/production-checklist.md` for deployment readiness steps.
 
+
+### Next-day cost forecast
+
+From apps/api, run `python -m engine.forecast --file fixtures/cost.json`.
+Use a single-currency Azure array of date/cost rows or an ungrouped, daily
+AWS Cost Explorer JSON response. For a live AWS read, configure the AWS CLI
+with ce:GetCostAndUsage and pass `--aws START END` (ISO dates, exclusive end).
+This opt-in CLI call may incur service fees. No account access is required by
+the dashboard. Estimated AWS days are omitted and incomplete series rejected.
+
+The 20-day sample yields 13 one-day-ahead predictions. The trailing week's
+mean scored 4.7099 mean absolute error versus 7.3692 for repeating yesterday,
+in fixture currency units. RMSE was 13.0021. This small simulation includes
+a spike and is not an estimate of customer savings. The AWS adapter was
+tested with simulated responses. Run `python -m unittest discover -s tests -p test_forecast.py`.
