@@ -145,3 +145,19 @@ def test_advisor_findings_maps_category_impact_and_savings() -> None:
     assert findings[0].severity == "high"
     assert findings[0].title == "Resize the VM"
     assert findings[0].estimated_savings == 1200.0
+
+
+def test_vm_review_keeps_cost_evidence_scoped_to_one_resource() -> None:
+    now = datetime.now(timezone.utc).isoformat()
+    samples = [
+        {
+            "resource_type": "Microsoft.Compute/virtualMachines",
+            "resource_id": resource,
+            "name": resource,
+            "samples": [{"timestamp": now, "value": value} for value in values],
+        }
+        for resource, values in [("analytics", [4.0, 4.4]), ("worker", [80.0]), ("empty", [])]
+    ]
+    findings = underutilized_vms(samples, cpu_threshold=5, window_days=14)
+    assert len(findings) == 1
+    assert findings[0].evidence == {"resource_id": "analytics", "avg_cpu": 4.2, "window_days": 14}

@@ -1,9 +1,12 @@
 # CloudPulse
 
 [![CI](https://github.com/ryana79/cloudpulse-azure-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/ryana79/cloudpulse-azure-optimizer/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/ryana79/cloudpulse-azure-optimizer/actions/workflows/codeql.yml/badge.svg)](https://github.com/ryana79/cloudpulse-azure-optimizer/actions/workflows/codeql.yml)
 
 CloudPulse is a multi-tenant Azure Cloud Optimization Dashboard. It uses Microsoft Entra ID for sign-in and delegates Azure access with OAuth2 On-Behalf-Of. Each tenant and user sees only their data.
+
+[Explore the architecture lab](https://ryanamir.online/lab/cloudpulse/) · [Open the app](https://cloudpulse-ai.com/) · [Read the cost rules](apps/api/engine/rules.py)
+
+**Try a cost review.** In the lab’s sample inventory, find `vm-analytics-01`. Its 14-day average CPU is 4.2%. Check ownership and peak usage before recommending a smaller VM. The lab uses illustrative data and never modifies an Azure subscription.
 
 ## Architecture
 
@@ -37,7 +40,7 @@ flowchart LR
 - **Deterministic optimization engine**: 6 cost/hygiene rules (underutilized VMs, unattached disks, orphaned public IPs, stale snapshots, missing governance tags, Advisor ingestion) that emit structured findings with evidence and estimated savings.
 - **Statistical anomaly detection**: rolling-window z-score detector over daily cost series with a minimum-spend floor to suppress noise on small subscriptions.
 - **Tested where it counts**: the engine is covered by a 17-case pytest suite exercising thresholds, window boundaries, and severity/savings mapping. Run it with `make test`.
-- **CI hygiene**: GitHub Actions CI, CodeQL scanning, and Dependabot on every push.
+- **CI hygiene**: GitHub Actions checks the API, web app and Kubernetes manifests. Dependabot checks Python and npm dependencies weekly.
 - **Fixture-backed demo mode**: the full dashboard, anomaly, and copilot flows run against realistic Azure API fixtures with zero cloud credentials.
 
 ## Local Development
